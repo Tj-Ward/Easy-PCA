@@ -4,7 +4,7 @@ I stopped development because I no longer wanted to use PCA in my analyses.
 
 Code needs review. Not thoroughly tested. 
 
-# Easy voxelwise principal component analysis (PCA) implemented for positron emission tomography (PET) scans.
+# Easy voxelwise principal component analysis (PCA) implemented for aligned 3D voxelwise images.
 
 Hello and welcome to easy PCA!  
   
