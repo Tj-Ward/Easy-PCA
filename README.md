@@ -62,5 +62,5 @@ Meghan C. Campbell, Joanne Markham, Hubert Flores, Johanna M. Hartlein, Alison M
 Neurology Aug 2013, 81 (6) 520-527; DOI: 10.1212/WNL.0b013e31829e6f94 
 
 Coded by Tyler J. Ward, implementation of Fripp, J. et al. (2008)    
- *Jagust Lab, U.C. Berkeley*
- *Memory Lab, Stanford University*
+ *Jagust Lab, U.C. Berkeley*  
+ *Memory Lab, Stanford University*  
