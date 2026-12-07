@@ -1,4 +1,4 @@
-# Easy voxelwise principal component analysis (PCA) implemented for aligned 3D voxelwise images.
+# Easy voxelwise appearance modeling with PCA
 
 Voxelwise PCA appearance modeling from Fripp et al. 2008, saves the model, and can project / clamp / reconstruct
 new images with it. Leave-one-out validation is built in.
