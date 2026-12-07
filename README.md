@@ -50,16 +50,28 @@ Processing order for each image: NaN -> 0, smooth, mask, z-score (if --znorm). O
     python easy_PCA.py -d /home/user/imgs -o /home/user/pca_model --mask brainmask.nii --znorm --loo
     python easy_PCA.py -d /home/user/new_imgs --apply /home/user/pca_model/PCA_model.npz -o /home/user/new_recons
 
-**Methods citations:**
+**ICA after PCA (easy_ICA.py):**
 
-https://doi.org/10.2967%2Fjnumed.118.207811
+Runs the same PCA, then FastICA unmixes the k PC's into independent spatial maps (IC<n>_<fraction of variance>.nii.gz)  
+
+Same flags and preprocessing as above plus --seed.  
+
+Clamping is +/- --nsd SD's of the training loadings. Keep easy_PCA.py in the same folder.
+
+Without clamping, reconstructions match PCA since ICA is a rotation of the same PC's.
+
+    python easy_ICA.py -d /home/user/imgs -o /home/user/ica_model --mask brainmask.nii --znorm --loo
+    python easy_ICA.py -d /home/user/new_imgs --apply /home/user/ica_model/ICA_model.npz -o /home/user/new_recons
+
+**Methods citations:**  
 
 Fripp, J. et al. (2008). MR-Less High Dimensional Spatial Normalization of 11C PiB PET Images on a Population of Elderly, Mild Cognitive Impaired and Alzheimer Disease Patients. In: Metaxas, D., Axel, L., Fichtinger, G., Székely, G. (eds) Medical Image Computing and Computer-Assisted Intervention – MICCAI 2008. MICCAI 2008. Lecture Notes in Computer Science, vol 5241. Springer, Berlin, Heidelberg. https://doi.org/10.1007/978-3-540-85988-8_53  
 
-To use this for train / test validation, see the paper below.
+Xu, L. et al. (2009). Source-based morphometry. Hum Brain Mapp. https://doi.org/10.1002/hbm.20540, FastICA: Hyvärinen, A. (1999). https://doi.org/10.1109/72.76172  
 
 Meghan C. Campbell, Joanne Markham, Hubert Flores, Johanna M. Hartlein, Alison M. Goate, Nigel J. Cairns, Tom O. Videen, Joel S. Perlmutter
-Neurology Aug 2013, 81 (6) 520-527; DOI: 10.1212/WNL.0b013e31829e6f94 
+Neurology Aug 2013, 81 (6) 520-527; DOI: 10.1212/WNL.0b013e31829e6f94  
+
 
 Coded by Tyler J. Ward, implementation of Fripp, J. et al. (2008)    
  *Jagust Lab, U.C. Berkeley*  

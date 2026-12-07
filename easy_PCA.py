@@ -93,7 +93,7 @@ SUPPORTED_EXTENSIONS = [
                       '*.nii',
                       '*.nii.gz',
                       ]
-OUTPUT_PATTERN = re.compile(r'^(mean_img|PC\d+_[\d.]+|recon_.+)\.nii\.gz$')
+OUTPUT_PATTERN = re.compile(r'^(mean_img|[PI]C\d+_[\d.]+|recon_.+)\.nii\.gz$')
 
 def main():
     if args.apply:
