@@ -408,7 +408,6 @@ def apply_model():
         df.to_csv(df_outpath,index=False)
 
 def ask_to_overwrite(filepath):
-    '''
     if not os.path.exists(filepath) or args.overwrite:
         return True
     get_input = input
@@ -422,10 +421,6 @@ def ask_to_overwrite(filepath):
 
 
 def get_data(datapath,min_images=2):
-    '''
-    Input:  datapath, folder or glob. min_images, exits if fewer are found
-    Output: sorted list of image paths 
-    '''
     print('Searching directory:',datapath)
     images = []
     if os.path.isdir(datapath):
