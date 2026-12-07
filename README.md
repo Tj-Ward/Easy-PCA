@@ -1,38 +1,65 @@
-# --- In Development ---
-
-I stopped development because I no longer wanted to use PCA in my analyses. 
-
-Code needs review. Not thoroughly tested. 
-
 # Easy voxelwise principal component analysis (PCA) implemented for aligned 3D voxelwise images.
 
-Hello and welcome to easy PCA!  
-  
+Voxelwise PCA appearance modeling from Fripp et al. 2008, saves the model, and can project / clamp / reconstruct
+new images with it. Leave-one-out validation is built in.
+
+Registration and the deformation model from that paper are assumed to be done already.
+
+All images (and the mask) must already be in the same voxel space. This is checked with the nifti headers
+(dims, voxel size, affine) before anything is loaded. Nothing is resliced.
+
+Processing order for each image: NaN -> 0, smooth, mask, z-score (if --znorm). Only voxels inside the mask go into the PCA.
+
+**Requirements:** numpy, nibabel, pandas, scipy. Optional: memory_profiler (only for --profile).
+
 **Pre-reqs:** 
 
-    1.) Register images to a template. All must be in the same space.
-    2.) Normalize your data.
-    3.) Images must be readable by Nibabel (nifti's are good)  
-    4.) Calculate required ram utilization for the number of images you will be loading    
-  
-**Input:**
+    1.) Register your images to a template. All must be in the same space! This is tested in MNI152.
+    2.) Intensity normalize your data. Use --znorm to z-score each image inside the mask if desired.
+    3.) Images must be readable by Nibabel (nifti's are good)
+    4.) Calculate required ram for the number of images you will be loading
+    5.) Have fun! :)
 
-    1.) Path to images  Ex: /home/user/imgs or "/home/user/imgs/suvr*.nii"
-    2.) Optional: A template to relice images to.
-    3.) Optional: A template space volume to mask images
-    4.) Optional: Specify gaussian smoothing FWHM to apply to loaded images. (Same as SPM12 smooth).
+**Flags:**
 
-**Output:**
+    -d / --datapath    Folder of images or a quoted glob. Ex: '/home/user/imgs/suvr*.nii'   (required)
+    -o / --outpath     Where to save the model and outputs. Created if needed. Required unless using --apply
+    --mask             Mask in the same voxel space as the images. Optional
+    --maskthresh       Mask voxels above this value are kept. Default 0, use ~0.5 for probabilistic masks
+    --smooth X Y Z     Smoothing FWHM in mm (SPM12 spm_smooth port). Default 5 5 5, use 0 0 0 to skip
+    --znorm            Z-score each image inside the mask (whole volume if no mask)
+    --varcutoff        Keep the fewest PC's that explain this much variance. Default 0.95 (same as Fripp et al.)
+    --eigencutoff      Also drop PC's that explain less than this fraction on their own. Default 0 (off)
+    --nsd              Clamp PC scores to +/- this many SD's (sqrt eigenvalue). Default 3
+    --loo              Also run leave-one-out: rebuild the model without each image and reconstruct it
+    --apply MODEL      Project / clamp / reconstruct the images in -d with a saved PCA_model.npz instead of running PCA.
+                       The model's mask, smoothing and z-scoring are used. Mask/smoothing/PCA flags are ignored (with a warning)
+    --overwrite        Overwrite existing outputs without asking
+    --profile          Print line by line memory use (needs memory_profiler). Slows down the code, a theoretical estimate is good enough.
 
-    1.) Top 3D principal components as compressed nifti images.  
-    2.) Spreadsheets including all eigenvectors and eigenvalues.
-  
-Method citations:   
+**Output (in -o):**
+
+    1.) mean_img.nii.gz and PC<n>_<fraction of variance>.nii.gz, unit length 3D principal components. PC signs are arbitrary.
+    2.) PCA_eigenvalues.csv, PCA_eigenvectors.csv, and PCA_scores.csv (each image projected onto the saved PC's)
+    3.) PCA_model.npz (mean, PC's, eigenvalues, mask, voxel space, and preprocessing settings) for --apply
+    4.) With --loo, LOO/recon_<image>.nii.gz for each image and LOO/LOO_stats.csv (PC's kept, # clamped, RMSE, r)
+    5.) With --apply, recon_<image>.nii.gz for each new image and PCA_apply_scores.csv (scores before and after clamping)
+
+**Usage:**
+
+    python easy_PCA.py -d /home/user/imgs -o /home/user/pca_model --mask brainmask.nii --znorm --loo
+    python easy_PCA.py -d /home/user/new_imgs --apply /home/user/pca_model/PCA_model.npz -o /home/user/new_recons
+
+**Methods citations:**
+
+https://doi.org/10.2967%2Fjnumed.118.207811
 
 Fripp, J. et al. (2008). MR-Less High Dimensional Spatial Normalization of 11C PiB PET Images on a Population of Elderly, Mild Cognitive Impaired and Alzheimer Disease Patients. In: Metaxas, D., Axel, L., Fichtinger, G., Székely, G. (eds) Medical Image Computing and Computer-Assisted Intervention – MICCAI 2008. MICCAI 2008. Lecture Notes in Computer Science, vol 5241. Springer, Berlin, Heidelberg. https://doi.org/10.1007/978-3-540-85988-8_53  
+
+To use this for train / test validation, see the paper below.
 
 Meghan C. Campbell, Joanne Markham, Hubert Flores, Johanna M. Hartlein, Alison M. Goate, Nigel J. Cairns, Tom O. Videen, Joel S. Perlmutter
 Neurology Aug 2013, 81 (6) 520-527; DOI: 10.1212/WNL.0b013e31829e6f94 
 
-Written by Tyler J. Ward    
+Coded by Tyler J. Ward, implementation of Fripp, J. et al. (2008)    
  *Jagust Lab, U.C. Berkeley*
